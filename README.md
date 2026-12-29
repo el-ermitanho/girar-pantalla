@@ -51,13 +51,14 @@ Guarda, sal de GirarPantalla (clic derecho → Salir) y ábrelo otra vez.
 | `assets/girar-pantalla.ico` | Ícono del arcano X · La Rueda de la Fortuna (bandeja y acceso directo). |
 | `ajustes.ejemplo.ps1` | Modelo de tus ajustes: cópialo como `ajustes.ps1` (no se sube a git). |
 | `GirarPantalla.ps1` | Valores por defecto y arranque: compila el `.cs` en memoria con `Add-Type` y lo ejecuta. |
+| `Lanzador.cs` | Código de `GirarPantalla.exe`: abre el script sin ventana y le da nombre e ícono en **Aplicaciones de arranque**. |
 | `Probar.bat` | Lo abre con consola, para ver errores. |
-| `Instalar.bat` / `.ps1` | Acceso directo en la carpeta Inicio de Windows (`shell:startup`) y lo abre. |
+| `Instalar.bat` / `.ps1` | Compila `GirarPantalla.exe` (no se sube a git), crea el acceso directo en la carpeta Inicio de Windows (`shell:startup`) y lo abre. |
 | `Desinstalar.bat` / `.ps1` | Quita ese acceso directo. |
 
 ## Si algo falla
 
 - **"Otra app ya usa…"**: ese atajo está tomado; cambia `$Atajo` en `ajustes.ps1`.
 - **"Esta pantalla no permite esa orientación"**: el controlador de video no deja girar; actualiza el controlador Intel desde Windows Update.
-- **Al iniciar Windows aparece un instante una ventana azul**: es PowerShell arrancando oculto; es normal.
+- **No arranca con Windows**: en Configuración → Aplicaciones → Inicio, revisa que **GirarPantalla** esté activado. Volver a instalar no cambia ese interruptor.
 - **Ya está abierto**: solo puede haber uno; busca el ícono en la flecha **^** junto al reloj.
