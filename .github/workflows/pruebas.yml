@@ -1,0 +1,40 @@
+# Compila en Windows lo mismo que compila el PC. No gira nada ni publica nada.
+name: pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Revisar la sintaxis de los scripts
+        run: |
+          $mal = 0
+          Get-ChildItem *.ps1 | ForEach-Object {
+            $errores = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errores) | Out-Null
+            $errores | ForEach-Object { Write-Host "$($_.Extent.File):$($_.Extent.StartLineNumber) $($_.Message)"; $mal++ }
+          }
+          exit $mal
+      - name: Compilar GirarPantalla.cs como lo hace GirarPantalla.ps1
+        run: |
+          Add-Type -TypeDefinition (Get-Content -Raw -Encoding UTF8 GirarPantalla.cs) -ReferencedAssemblies "System.Windows.Forms", "System.Drawing"
+          if (-not ("GirarPantalla.App" -as [type])) { throw "Falta la clase GirarPantalla.App" }
+      - name: Compilar GirarPantalla.exe como lo hace Instalar.ps1
+        run: |
+          $csc = Join-Path ([Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()) "csc.exe"
+          & $csc /nologo /target:winexe "/out:$env:RUNNER_TEMP\GirarPantalla.exe" /win32icon:assets\girar-pantalla.ico /reference:System.Windows.Forms.dll Lanzador.cs
+          exit $LASTEXITCODE
